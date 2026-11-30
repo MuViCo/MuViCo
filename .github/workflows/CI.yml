@@ -58,7 +58,7 @@ jobs:
   e2e:
     needs: test
     name: End-to-End tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
 
@@ -76,7 +76,7 @@ jobs:
         run: npm ci
 
       - name: Install playwright browsers
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps chromium
 
       - name: Run E2E tests
         run: npm run e2e-headless
