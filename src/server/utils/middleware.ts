@@ -4,6 +4,7 @@ import type { NextFunction, Request, Response } from "express"
 import User from "../models/user"
 import Presentation from "../models/presentation"
 import * as logger from "./logger"
+import { DEMO_SHARE_TOKEN } from "./config"
 
 export const requestLogger = (
   request: Request,
@@ -101,7 +102,9 @@ export const requireSharedPresentationAccess = async (
     const { token } = request.params
     const { user } = request
 
-    if (!user) {
+    // The demo presentation is public so readers can open it without an account
+    const isDemo = Boolean(DEMO_SHARE_TOKEN) && token === DEMO_SHARE_TOKEN
+    if (!user && !isDemo) {
       return response.status(401).json({ error: "authentication required" })
     }
 
