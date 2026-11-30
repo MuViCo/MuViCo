@@ -10,6 +10,7 @@ import NavBar from "./components/navbar"
 import FrontPage from "./components/frontpage"
 import HomePage from "./components/homepage"
 import PresentationPage from "./components/presentation"
+import DemoPage from "./components/presentation/DemoPage"
 import TermsPage from "./components/termspage"
 import PrivacyPage from "./components/privacypage"
 import UsersList from "./components/admin/UsersList"
@@ -30,10 +31,11 @@ const App = () => {
   const location = useLocation()
   const isPresentation =
     location.pathname.startsWith("/presentation") ||
-    location.pathname.startsWith("/shared/")
-  const isShowMode = /\/(presentation|shared)\/[^/]+\/show\/?$/.test(
-    location.pathname
-  )
+    location.pathname.startsWith("/shared/") ||
+    /^\/demo(\/|$)/.test(location.pathname)
+  const isShowMode =
+    /\/(presentation|shared)\/[^/]+\/show\/?$/.test(location.pathname) ||
+    /^\/demo\/show\/?$/.test(location.pathname)
   const isHome = location.pathname.startsWith("/home")
   const isProfile = location.pathname.startsWith("/profile")
 
@@ -120,6 +122,10 @@ const App = () => {
                   <LoginRedirect />
                 )
               }
+            />
+            <Route
+              path="/demo/*"
+              element={user ? <DemoPage /> : <LoginRedirect />}
             />
             <Route
               path="/users"

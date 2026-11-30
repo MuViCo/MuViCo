@@ -72,6 +72,13 @@ app.use("/api/admin", adminRouter)
 app.use("/api/media", driveProxy)
 app.use("/api/users", usersRouter)
 
+app.get("/api/demo", (_, res) => {
+  if (!config.DEMO_SHARE_TOKEN) {
+    return res.status(404).json({ error: "no demo configured" })
+  }
+  return res.json({ token: config.DEMO_SHARE_TOKEN })
+})
+
 if (process.env.NODE_ENV === "production") {
   const DIST_PATH = path.resolve(__dirname, "../../dist/")
   const INDEX_PATH = path.resolve(DIST_PATH, "index.html")
