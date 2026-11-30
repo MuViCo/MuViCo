@@ -15,6 +15,8 @@ export const SECRET_ACCESS_KEY = process.env.SECRET_ACCESS_KEY
 export const PUBLIC_S3_ENDPOINT = process.env.PUBLIC_S3_ENDPOINT
 export const PRIVATE_S3_ENDPOINT = process.env.PRIVATE_S3_ENDPOINT
 export const FIREBASE_SERVICE_KEY = process.env.FIREBASE_SERVICE_KEY
+// Target of the /demo redirect; route is not mounted when unset
+export const DEMO_URL = process.env.DEMO_URL
 
 export const MONGODB_URI =
   process.env.NODE_ENV === "test"

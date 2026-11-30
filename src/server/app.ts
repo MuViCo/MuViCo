@@ -72,6 +72,11 @@ app.use("/api/admin", adminRouter)
 app.use("/api/media", driveProxy)
 app.use("/api/users", usersRouter)
 
+const { DEMO_URL } = config
+if (DEMO_URL) {
+  app.get("/demo", (_, res) => res.redirect(301, DEMO_URL))
+}
+
 if (process.env.NODE_ENV === "production") {
   const DIST_PATH = path.resolve(__dirname, "../../dist/")
   const INDEX_PATH = path.resolve(DIST_PATH, "index.html")
