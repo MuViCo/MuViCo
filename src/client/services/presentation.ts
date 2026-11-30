@@ -62,6 +62,11 @@ const get = async (id: string): Promise<Presentation> => {
   return response.data
 }
 
+const getDemoToken = async (): Promise<string> => {
+  const response = await axios.get<{ token: string }>("/api/demo")
+  return response.data.token
+}
+
 const getShared = async (token: string): Promise<Presentation> => {
   const response = await axios.get<Presentation>(
     `${baseUrl}shared/${encodeURIComponent(token)}`,
@@ -420,6 +425,7 @@ const swapCues = async (
 export default {
   get,
   getShared,
+  getDemoToken,
   enableSharing,
   disableSharing,
   remove,

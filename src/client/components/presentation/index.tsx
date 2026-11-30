@@ -20,11 +20,22 @@ import type { AuthUser } from "../../types"
 interface PresentationPageProps {
   user?: AuthUser | null
   shared?: boolean
+  // Overrides the :token route param, for routes like /demo
+  sharedToken?: string
+  // Route the shared view lives under; defaults to /shared/:token
+  basePath?: string
 }
 
-const PresentationPage = ({ shared = false }: PresentationPageProps) => {
-  const { id: routeId, token } = useParams()
+const PresentationPage = ({
+  shared = false,
+  sharedToken,
+  basePath,
+}: PresentationPageProps) => {
+  const params = useParams()
+  const routeId = params.id
+  const token = sharedToken ?? params.token
   const id = (shared ? token : routeId) as string
+  const sharedBase = basePath ?? `/shared/${token}`
   const showToast = useCustomToast()
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -119,11 +130,9 @@ const PresentationPage = ({ shared = false }: PresentationPageProps) => {
       indexCount={indexCount}
       isShowMode={isShowMode}
       onEnterShow={() =>
-        navigate(shared ? `/shared/${token}/show` : `/presentation/${id}/show`)
+        navigate(shared ? `${sharedBase}/show` : `/presentation/${id}/show`)
       }
-      onExitShow={() =>
-        navigate(shared ? `/shared/${token}` : `/presentation/${id}`)
-      }
+      onExitShow={() => navigate(shared ? sharedBase : `/presentation/${id}`)}
       sharedToken={shared ? token : undefined}
     />
   )

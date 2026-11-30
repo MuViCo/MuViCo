@@ -18,8 +18,6 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
-      // Express owns the /demo redirect; in prod it serves this path directly
-      "^/demo$": "http://localhost:8000",
     },
     watch: {
       /* cwd: process.cwd(), */
