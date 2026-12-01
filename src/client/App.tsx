@@ -123,10 +123,7 @@ const App = () => {
                 )
               }
             />
-            <Route
-              path="/demo/*"
-              element={user ? <DemoPage /> : <LoginRedirect />}
-            />
+            <Route path="/demo/*" element={<DemoPage />} />
             <Route
               path="/users"
               element={

@@ -160,7 +160,8 @@ const NavBar = ({
         if (!cancelled) setUser(refreshedUser)
       })
       .catch(() => {
-        if (!cancelled) handleLogout(navigate, setUser)
+        // Anonymous visitors (e.g. on /demo) have nothing to log out of
+        if (!cancelled && user) handleLogout(navigate, setUser)
       })
 
     return () => {

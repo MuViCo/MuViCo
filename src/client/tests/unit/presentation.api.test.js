@@ -90,8 +90,20 @@ describe("presentation services api tests", () => {
     expect(result).toEqual(response)
     expect(axios.get).toHaveBeenCalledWith(
       `${baseUrl}shared/tok%2Fwith%3Fodd%20chars`,
-      { headers: { Authorization: token } }
+      { headers: {} }
     )
+  })
+
+  test("getShared sends the token when logged in", async () => {
+    window.localStorage.setItem("user", JSON.stringify({ token: "jwt-1" }))
+    axios.get.mockResolvedValue({ data: {} })
+
+    await getShared("tok")
+
+    expect(axios.get).toHaveBeenCalledWith(`${baseUrl}shared/tok`, {
+      headers: { Authorization: "bearer jwt-1" },
+    })
+    window.localStorage.removeItem("user")
   })
 
   test("enableSharing posts to the share route and returns the token", async () => {

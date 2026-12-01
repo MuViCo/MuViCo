@@ -111,6 +111,29 @@ describe("autologout", () => {
     expect(setUser).not.toHaveBeenCalledWith(null)
     expect(navigate).not.toHaveBeenCalledWith("/")
   })
+
+  test("an anonymous visitor is not redirected when the silent refresh fails", async () => {
+    const setUser = jest.fn()
+    const navigate = jest.fn()
+
+    isTokenExpired.mockReturnValue(true)
+    authService.refreshAccessToken.mockRejectedValue(
+      new Error("no valid refresh token")
+    )
+    require("react-router-dom").useNavigate.mockReturnValue(navigate)
+
+    render(
+      <MemoryRouter>
+        <NavBar user={null} setUser={setUser} navigate={navigate} />
+      </MemoryRouter>
+    )
+
+    await waitFor(() => {
+      expect(authService.refreshAccessToken).toHaveBeenCalled()
+    })
+    expect(setUser).not.toHaveBeenCalledWith(null)
+    expect(navigate).not.toHaveBeenCalledWith("/")
+  })
 })
 
 describe("session-expired event", () => {

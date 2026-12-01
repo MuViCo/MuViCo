@@ -2183,6 +2183,60 @@ describe("test presentation", () => {
       expect(response.body.error).toBe("authentication required")
     })
 
+    describe("demo presentation", () => {
+      afterEach(() => {
+        jest.restoreAllMocks()
+      })
+
+      test("opens without a login", async () => {
+        const token = await enableSharing()
+        jest.replaceProperty(config, "DEMO_SHARE_TOKEN", token)
+
+        const response = await api
+          .get(`/api/presentation/shared/${token}`)
+          .expect(200)
+
+        expect(response.body.id).toBe(String(testPresentationId))
+      })
+
+      test("serves its scores without a login", async () => {
+        const presentation = await Presentation.findById(testPresentationId)
+        presentation.scores.push({
+          title: "Demo Score",
+          source: "upload",
+          file: {
+            id: "score-file-demo",
+            name: "demo.pdf",
+            type: "application/pdf",
+          },
+        })
+        await presentation.save()
+        const scoreId = presentation.scores[0]._id
+        const token = await enableSharing()
+        jest.replaceProperty(config, "DEMO_SHARE_TOKEN", token)
+        S3Mock.on(GetObjectCommand).resolves({
+          Body: Readable.from([Buffer.from("%PDF")]),
+          ContentType: "application/pdf",
+          ContentLength: 4,
+        })
+
+        await api
+          .get(`/api/presentation/shared/${token}/scores/${scoreId}/file`)
+          .expect(200)
+      })
+
+      test("other share links still need a login", async () => {
+        const token = await enableSharing()
+        jest.replaceProperty(config, "DEMO_SHARE_TOKEN", "another-token")
+
+        const response = await api
+          .get(`/api/presentation/shared/${token}`)
+          .expect(401)
+
+        expect(response.body.error).toBe("authentication required")
+      })
+    })
+
     test("an unknown token is a 404", async () => {
       const response = await api
         .get("/api/presentation/shared/not-a-real-token")

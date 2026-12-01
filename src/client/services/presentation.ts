@@ -38,6 +38,12 @@ const authHeaders = () => ({
   Authorization: `bearer ${getToken()}`,
 })
 
+// No header when logged out, so an anonymous demo viewer is not read as an expired session
+const optionalAuthHeaders = (): Record<string, string> => {
+  const token = getToken()
+  return token ? { Authorization: `bearer ${token}` } : {}
+}
+
 const jsonConfig = () => ({
   headers: {
     "Content-Type": "application/json",
@@ -70,7 +76,7 @@ const getDemoToken = async (): Promise<string> => {
 const getShared = async (token: string): Promise<Presentation> => {
   const response = await axios.get<Presentation>(
     `${baseUrl}shared/${encodeURIComponent(token)}`,
-    { headers: authHeaders() }
+    { headers: optionalAuthHeaders() }
   )
   return response.data
 }
